@@ -28,10 +28,10 @@
   const anon = document.createElement('button'); anon.textContent = c.anonymizeText || 'Anonymize';
   const details = document.createElement('details');
   const detailsLabel = document.createElement('summary'); detailsLabel.textContent = c.detailsText || 'More details';
-  details.append(detailsLabel,no);
+  details.append(detailsLabel,notice,saved);
   const settings = document.createElement('button'); settings.className = 'visit-settings'; settings.textContent = c.settingsText;
   panel.hidden = true;
-  panel.append(heading,shortNotice,yes,anon,details); document.body.append(panel,settings);
+  panel.append(heading,shortNotice,yes,anon,no,details); document.body.append(panel,settings);
   function fadePrivacyControl() {
     const opening = document.getElementById('top');
     if (!opening) return;
@@ -150,7 +150,6 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden) report(); last=performance.now();});
   addEventListener('pagehide',report);
   setInterval(tick,1000); setInterval(report,Math.max(30,c.reportSeconds || 60)*1000);
-  const choice = get('localStorage',key); panel.hidden = true;
+  const choice = get('localStorage',key); panel.hidden = choice !== null || scrollY > 0;
   if (['yes','anonymous'].includes(choice)) start(choice);
-  else if (choice === null && c.defaultAllow === true) start('default');
 })();

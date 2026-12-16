@@ -1,6 +1,27 @@
 // Put your photos in the images folder, then change the filenames below.
 // Keep the quotes. JPG, PNG, WebP and SVG all work. No server is needed.
 window.portfolioImages = {
+  analytics: {
+    arrivalUpdates: true, // Send a separate message when a new tab visit starts (not every page reload).
+    privacyFadeScreens: 0.6, // Fade out over this many screen heights of scrolling from the top.
+    sectionUpdates: true,
+    sectionDwellSeconds: 2, // Section must occupy the screen centre for this long.
+    sectionCooldownSeconds: 10, // Minimum gap between section messages; latest section wins.
+    enabled: true,
+    endpoint: 'https://portfolio-events.bilgicoz.workers.dev/events',
+    reportSeconds: 60, // Minimum 30 seconds between periodic summaries.
+    idleSeconds: 60, // Stop counting active time after this many seconds without interaction.
+    visitorIdDays: 30, // Remember this consenting browser for up to this many days (1–365).
+    title: 'Can I collect analytics data?',
+    shortNotice: 'Allow shares activity and your IP with a private Discord channel. Anonymize sends activity without identifiers.',
+    notice: 'Allow: your IP address is sent to my private Discord channel along with pages, areas, active time, scroll depth, clicks, approximate country and device, with a random browser ID saved for {days} days to recognise returns. Anonymize: area and usage reports without IP addresses, visitor IDs, country or device; returning visits cannot be linked. Reports pass through Cloudflare to a private Discord channel. Cloudflare still processes connection IPs in both modes. Preferences use local storage, not cookies. Declining does not affect the site.',
+    allowText: 'Allow',
+    anonymizeText: 'Anonymize',
+    detailsText: 'More details',
+    declineText: 'Deny completely',
+    settingsText: 'Privacy settings',
+    savedText: 'You can change your choice here at any time. Stopping collection does not delete reports already sent.',
+  },
   // Project menu welcome strip. Sizes/offsets in pixels; durations in seconds (higher = slower).
   welcomeStrip: {
     text: 'welcome to my portfolio, pick a project to proceed. or just scroll.',
