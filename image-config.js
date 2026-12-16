@@ -1,40 +1,6 @@
 // Put your photos in the images folder, then change the filenames below.
 // Keep the quotes. JPG, PNG, WebP and SVG all work. No server is needed.
 window.portfolioImages = {
-  analytics: {
-    arrivalUpdates: true, // Send a separate message when a new tab visit starts (not every page reload).
-    defaultAllow: true, // Start analytics unless the visitor has opted out; IP sharing requires clicking Allow.
-    privacyFadeScreens: 0.6, // Fade out over this many screen heights of scrolling from the top.
-    sectionUpdates: true,
-    sectionDwellSeconds: 2, // Section must occupy the screen centre for this long.
-    sectionCooldownSeconds: 10, // Minimum gap between section messages; latest section wins.
-    enabled: true,
-    endpoint: 'https://portfolio-events.bilgicoz.workers.dev/events',
-    reportSeconds: 60, // Minimum 30 seconds between periodic summaries.
-    idleSeconds: 60, // Stop counting active time after this many seconds without interaction.
-    visitorIdDays: 30, // Remember this consenting browser for up to this many days (1–365).
-    title: 'Can I collect analytics data?',
-    shortNotice: '*Information may include your activity and IP addresses.',
-    notice: 'Allow: your IP address is sent to my private Discord channel along with pages, areas, active time, scroll depth, clicks, approximate country and device, with a random browser ID saved for {days} days to recognise returns. Anonymize: area and usage reports without IP addresses, visitor IDs, country or device; returning visits cannot be linked. Reports pass through Cloudflare to a private Discord channel. Cloudflare still processes connection IPs in both modes. Preferences use local storage, not cookies. Declining does not affect the site.',
-    allowText: 'Allow',
-    anonymizeText: 'Anonymize',
-    detailsText: 'More details',
-    declineText: 'Deny completely',
-    settingsText: 'Privacy settings',
-    savedText: 'You can change your choice here at any time. Stopping collection does not delete reports already sent.',
-  },
-  stairCalculator: {
-    groupLabel: 'Useful stuff',
-    recommendLabel: 'See recommended',
-    recommendPrompt: 'See recommended dimensions',
-    dimensionHint: 'Set one dimension to 0 to get a suggestion.',
-    menuLabel: 'Stair calculator',
-    title: 'Stair calculator.',
-    subtitle: 'Explore risers, treads, and proportions.',
-    backLabel: '← Back to portfolio',
-    eyebrow: 'TOOLS / 01',
-    footerText: 'ÖZGÜN EGE BİLGİÇ / DESIGN TOOLS'
-  },
   // Project menu welcome strip. Sizes/offsets in pixels; durations in seconds (higher = slower).
   welcomeStrip: {
     text: 'welcome to my portfolio, pick a project to proceed. or just scroll.',
@@ -103,8 +69,7 @@ window.portfolioImages = {
   ],
   // Maximum feather width in pixels. The soft band grows as you scroll. 0 = sharp edge.
   filmRevealFeather: 340,
-  film: 'images/books.mp4', // MP4/WebM video or GIF/still image.
-  filmPlayback: { speed: 1, loop: true, label: 'Portfolio film' }, // Speed: 1 = normal, 0.5 = half speed.
+  film: 'images/books_1.gif', // Still image until you have a video.
   portrait: 'images/portrait.webp',
   // Four projects, in page order. Each gallery uses the matching strips group above.
   // image = timeline hover preview; introImage = large project-opening image.
@@ -147,16 +112,43 @@ window.portfolioImages = {
         ]
       },
       // New sheet after the mapping. Empty image paths leave blank placeholders.
+      renders: [
+        { src: 'images/renderp1/2.png', alt: 'Sunlit studio and stairs' },
+        { src: 'images/renderp1/3.png', alt: 'Observation tunnel entrance' },
+        { src: 'images/renderp1/5.png', alt: 'Seating beside the translucent partition' },
+        { src: 'images/renderp1/1.png', alt: 'Upper gallery overlooking the performance space' },
+        { src: 'images/renderp1/4.png', alt: 'Street entrance at night' }
+      ],
+      sections: {
+        perspective: 'images/sectionperspective.png',
+        drawings: [
+          { src: 'images/sectionaa.png', alt: 'Section A–A', width: 4489, height: 2617 },
+          { src: 'images/sectionsbcd.png', alt: 'Sections B, C and D', width: 5142, height: 1509 }
+        ],
+        description: `The sections reveal a spatial apparatus that dismantles privacy through vertical and visual exposure.
+By stacking transparent and semi-open zones, the architecture enforces participation; turning movement into performance, and the act of inhabiting into an act of being watched.
+In this configuration, surveillance is not an external force but a spatial condition, where users involuntarily become both observers and performers within the same architectural frame.`
+      },
+      axonometric: {
+        video: 'images/axonometric-video.mp4',
+        videoSpeed: 0.75, // 1 = original speed, 0.5 = half speed.
+        // Offsets in percent of the video frame, positive right and down.
+        overlay: { src: 'images/axo-toplayer.png', x: 0, y: 0, scale: 1 },
+        // Marker centers as percentages of the video frame.
+        areas: [
+          { x: 21, y: 78, title: 'Dance studio', text: 'A flexible studio for dance and focused study, allowing movement and concentration to coexist within the same space.' },
+          { x: 51.5, y: 63.5, title: 'Observation tunnel', text: 'A passage that frames movement and directs attention, turning circulation into an experience of watching and being watched.' },
+          { x: 81.8, y: 61.5, title: 'Presentation area', text: 'An adaptable setting for talks, screenings, and informal displays, where content and conversation can occupy the space.' },
+          { x: 71.5, y: 41.5, title: 'Linguistic arts room', text: 'A quiet room for reading, writing, and spoken work, supported by a semi-transparent floor.' },
+          { x: 62, y: 17.5, title: 'Visual experience', text: 'A space for projection, viewing, and visual experimentation, where light, image, and presence are continuously emitted.' },
+          { x: 41.5, y: 30, title: 'Main stage', text: 'Two lowered platforms form an open framework for performance, shaped by the people who occupy them.' },
+          { x: 23.5, y: 32.5, title: 'Backstage', text: 'A reconfigurable support space defined by moving walls, allowing privacy, preparation, and access to shift according to use.' }
+        ]
+      },
       spatialStudy: {
         enabled: true,
-        planImage: 'images/diagram2.jpg',
-        planWidth: 82, // Percentage of the sheet width.
-        planCrop: { sourceWidth: 4225, sourceHeight: 3717, top: 1030, height: 1610 }, // Display crop; original image stays intact.
-        connectorGap: 16, // Gap in the diagram's 1000 × 800 coordinate space.
-        detailImages: ['images/d1.jpg', 'images/d2.jpg', 'images/d3.jpg', 'images/d4.jpg', 'images/d5.jpg'],
-        heightScale: 1.2, // Relative to the other drawing boxes.
-        lineColor: '#761d1c',
-        hoverDuration: 1.8, // Seconds per dotted-line cycle; larger is slower.
+        planImage: 'images/diagram2.png',
+        detailImage: 'images/d1-5_combined.png',
         description: 'The project questions how surveillance becomes internalized and how individuals are gradually pushed onto a stage without consent. Through overlapping sightlines, translucent surfaces, and exposed circulation, users remain constantly aware of one another. The boundary between observer and performer dissolves, turning everyday occupation into a shared act of visibility. The space becomes both a public stage and a critical device, revealing how privacy is quietly eroded through architecture.'
       },
       // Replace each window image with your own cutout. Transparent PNG/WebP works.
@@ -180,9 +172,100 @@ window.portfolioImages = {
         statement: 'How do we understand the existing stage?'
       }
     },
-    { title: 'We were never invited.', indexTitle: 'we were\nnever\ninvited.', image: 'images/vertical5.webp', introImage: 'images/vertical5.webp' },
-    { title: '2YAKA', image: 'images/vertical10.webp', introImage: 'images/vertical10.webp' },
-    { title: 'Baho la Fresca', indexTitle: 'Baho\nla Fresca', image: 'images/vertical9.webp', introImage: 'images/vertical9.webp' }
+    {
+      title: 'We were never invited.',
+      indexTitle: 'we were\nnever\ninvited.',
+      image: 'images/vertical5.webp',
+      introImage: 'images/wwni-collage.png',
+      explodedView: 'images/wwni/axonometric.png',
+      renders: [
+        { src: 'images/renderwwni/1.png', alt: 'Sunlit interior with timber partitions' },
+        { src: 'images/renderwwni/2.webp', alt: 'Stepped seating beside the staircase' },
+        { src: 'images/renderwwni/3.webp', alt: 'Reading area framed by timber screens' },
+        { src: 'images/renderwwni/4.webp', alt: 'Taş Mektep entrance at night' }
+      ],
+      spatialProgram: {
+        image: 'images/wwni/spatialprogram.png',
+        paragraphs: [
+          'The program is structured as a sequence of spatial tests rather than fixed functions. Each zone operates as a distinct condition, introducing different types of directional cues, pauses, or thresholds. These zones are distributed across the space, allowing multiple scenarios to be experienced simultaneously.',
+          'Circulation is not linear but fragmented, encouraging users to navigate through choice, hesitation, and redirection.',
+          'Programmatic elements are not defined by use alone, but by the type of interaction they produce. In this sense, the program acts as a framework for testing how space can influence movement, perception, and decision-making.'
+        ]
+      },
+      manifesto: {
+        map: 'images/wwni/mapping.png',
+        drawings: [
+          { src: 'images/wwni/axodiagram.png', alt: 'Axonometric diagram' },
+          { src: 'images/wwni/sections.png', alt: 'Building sections' },
+          { src: 'images/wwni/plans.png', alt: 'Floor plans' }
+        ],
+        paragraphs: [
+          'This project emerges from the observation that exclusion rarely appears as an explicit act; it is embedded in everyday environments through subtle cues that shape who feels comfortable to enter, linger, or withdraw.',
+          'What is often described as public or open space operates through unspoken hierarchies of familiarity, visibility, and perceived legitimacy.'
+        ]
+      },
+      brochure: {
+        front: 'images/wwni/opencall1.png',
+        back: 'images/wwni/opencall2.png'
+      },
+      introAnimation: {
+        video: 'images/animation2/wwni-web.mp4',
+        finalImage: 'images/animation2/noworker1.png'
+      },
+      titleImage: 'images/wwni-title.png',
+      course: 'INT202',
+      instructor: 'Burçe Karadağ',
+      description: 'This project begins with the invisible boundaries that shape who feels welcome, who hesitates, and who remains outside. Set within Taş Mektep, it proposes a research residence where these conditions are observed across the island, recorded, and reconstructed through small-scale spatial experiments. The building becomes a testing ground for access, belonging, and exclusion.'
+    },
+    {
+      title: '2YAKA',
+      titleStyle: 'yaka',
+      image: 'images/vertical10.webp',
+      introImage: 'images/2yaka/resim.png',
+      renders: [
+        { src: 'images/2yaka/resim3.png', alt: 'Team assembling the timber canopy above the bench' },
+        { src: 'images/2yaka/resim1.png', alt: 'Completed seating structure beside the park path' },
+        { src: 'images/2yaka/resim2.png', alt: 'People gathering around the new seating' },
+        { src: 'images/2yaka/resim4.png', alt: 'Timber slats extending the original bench' },
+        { src: 'images/2yaka/resim5.png', alt: 'Detail of the seat and upright timber frame' },
+        { src: 'images/2yaka/resim6.png', alt: 'Panorama of the completed installations across the park' }
+      ],
+      park: {
+        drawings: 'images/2yaka/drawings1.png',
+        systemText: 'Following the model studies, the design was resolved as a lightweight timber system that extends the existing benches horizontally and introduces a canopy above. Repeated slats create shade without enclosing the park, while the open frames support different ways of sitting, leaning, and gathering. The system changes in length and orientation between locations, adapting to each bench and its view.',
+        site: 'images/2yaka/site.png',
+        siteCaption: 'The completed structure remains legible as an addition rather than a replacement. Its extended seat and overhead frame accommodate sitting, gathering, and informal play while keeping the original bench in use.',
+        video: 'images/2yaka/acrossthepark.mp4',
+        poster: 'images/2yaka/acrossthepark.png',
+        title: 'across the park',
+        description: 'Positioned along the park’s existing seating line, the modules respond to changes in circulation, orientation, and use. Their timber frames provide shade and orient the places to sit toward the surrounding view, accommodating both individual rest and collective use. Together, the interventions form a sequence of occupied edges while keeping the central activity areas open.',
+        process: 'images/2yaka/designprocess2.png',
+        models: 'images/2yaka/models.png',
+        sketch: 'images/2yaka/sketch.png',
+        processText: 'The process began with quick sketches exploring different ways of extending the existing benches. These ideas were then translated into physical models, allowing variations in posture, shade, structure, and gathering to be tested together. The strongest qualities of these studies were eventually combined and developed into the final family of modules.'
+      },
+      studio: 'DESIGN AND\nBUILD!\nSTUDIO',
+      course: 'FADA 100',
+      instructors: ['Derya Uzal', 'Hasan Murad Adalı'],
+      assistants: ['Çiğdem Dağdelen', 'Şevval Naz Yılmazer'],
+      collaboration: '*in collaboration with Üsküdar Municipality Parks and Gardens Directorate',
+      contributions: 'concept development, design, fabrication and assembly',
+      description: 'This project reactivates the underused seating elements of Şenol Güneş Park through a series of site-specific additions. Rather than replacing what already exists, it adapts these structures to the everyday needs of park users. Developed in collaboration with Üsküdar Municipality, the project creates new points of rest, use, and encounter.'
+    },
+    {
+      title: 'Bajo la Fresca', indexTitle: 'Bajo\nla Fresca',
+      entranceVideo: 'images/efimera/drone1.mp4', image: 'images/vertical9.webp',
+      introImage: 'images/efimera/collage.png',
+      renders: [
+        { src: 'images/efimera/IMG_4381.png', alt: 'Looking up through the planting at the textile canopy' },
+        { src: 'images/efimera/IMG_4392.png', alt: 'The textile installation stretching across the patio' },
+        { src: 'images/efimera/IMG_4406.png', alt: 'Waves of fabric among the courtyard plants' }
+      ],
+      siteLabel: 'Patio San Basilio 44, Córdoba',
+      team: 'Sara Serés Béjar, Özgün Ege Bilgiç, Elifsu Genç',
+      description: 'In collaboration with AA Visiting School, we explored how a garden could grow in a courtyard with little room for planting. We tucked scented cotton petals into waves of fabric, carrying the colours and scents of the garden into the space where neighbours gather.'
+    },
+    { title: 'Coming soon', pending: true }
   ]
 };
 
