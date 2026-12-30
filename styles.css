@@ -1605,3 +1605,198 @@ html:has(.render-viewer[open]) { overflow:hidden; }
   }
   .patio-grid .render-tile:first-child { grid-row:auto; }
 }
+
+/* Full images are fetched only in the inspector. */
+.video-area video { display:block; width:100%; height:100%; object-fit:cover; }
+.reel-paused .lane-track { animation-play-state:paused !important; }
+[data-inspect] { cursor:zoom-in; }
+[data-inspect]:focus-visible { outline:2px dashed var(--studio); outline-offset:4px; }
+.render-viewer[open] { display:block; background:#151515; color:#fff; }
+.render-viewer .zoom-plane { display:flex; width:100%; height:calc(100dvh - 52px); overflow:auto; overscroll-behavior:contain; }
+.render-viewer .zoom-plane img { margin:auto; width:auto; height:auto; max-width:100%; max-height:100%; background:white; cursor:zoom-in; }
+.render-viewer .native-size img { flex:none; max-width:none; max-height:none; cursor:zoom-out; }
+.zoom-tools { display:flex; align-items:center; gap:16px; padding-inline:20px; height:52px; font:12px var(--font-text); cursor:auto; }
+.zoom-caption { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.zoom-tools button { background:none; border:none; min-height:42px; min-width:42px; }
+.zoom-tools button:last-child { font:26px var(--font-title); }
+.timeline-index .project-card:nth-of-type(5) .timeline-number { padding-inline:5px; }
+.timeline-index .project-card:nth-of-type(5) h3 { font:700 clamp(12px,1.24vw,21px)/.99 var(--font-title); letter-spacing:-.055em; }
+.added-new { display:block; color:#d51f23; font:700 clamp(11px,.95vw,16px)/1 Helvetica,Arial,sans-serif; letter-spacing:-.025em; margin-bottom:7px; }
+.timeline-baseline { background:linear-gradient(to right,var(--studio) 0 40%,var(--construction) 40% 80%,var(--studio) 80%); }
+.timeline-index .project-card[data-number="04"] .project-category { left:auto; right:10px; bottom:-26px; }
+.timeline-index .project-card[data-number="05"] .project-category { left:10px; bottom:-26px; }
+.timeline-index .index-footer { z-index:4; }
+@media(max-width:980px) {
+ .work .timeline-index .index-footer { top:calc(100% - max(52px,var(--menu-bottom,4%)) + 27px); }
+ .work .timeline-index .project-category { bottom:-19px; }
+}
+/* INT301 — matching the introductory plates, letterforms and white space of the other chapters. */
+.room-chapter { --tomato:#b41e26; --cobalt:#2427a3; --gold:#dfa619; color:#111; }
+.room-chapter .chapter-number { display:none; }
+.room-chapter .chapter-intro .chapter-heading h2 {
+ display:inline-block; text-align:left; font:700 clamp(40px,4.45vw,74px)/.98 Helvetica,Arial,sans-serif; letter-spacing:-.067em;
+}
+.room-chapter h2 span { display:block; white-space:nowrap; }
+.room-chapter h2 span:nth-child(2)::before {
+ content:""; display:block; width:100%; height:.073em; margin:.045em 0;
+ background:linear-gradient(to right,var(--tomato) 0 26%,transparent 26% 29%,var(--gold) 29% 57%,transparent 57% 60%,var(--cobalt) 60%);
+}
+.room-chapter .chapter-intro .chapter-lead { max-width:520px; }
+.room-chapter .chapter-intro-copy { width:100%; }
+.room-chapter .chapter-intro .chapter-description,.room-chapter .project-course,
+.room-sheet,.room-gallery-label { font:12px/1.42 var(--font-text); }
+.room-chapter .chapter-intro .chapter-description { max-width:335px; text-wrap:pretty; }
+.room-sheet { margin:clamp(115px,20svh,275px) auto; width:min(100%,1130px); }
+.room-sheet header { display:grid; grid-template-columns:auto 1fr minmax(250px,37%); align-items:start; gap:18px; margin-bottom:clamp(30px,6vh,80px); border-top:1px dashed #aaa9a2; padding-top:18px; }
+.room-sheet header p { margin:0; max-width:48ch; text-wrap:pretty; }
+.room-sheet .sheet-no { color:var(--tomato); font-weight:700; }
+.room-sheet h3 { font:700 clamp(30px,3.6vw,56px)/.96 var(--font-title); letter-spacing:-.064em; margin:0; max-width:12ch; }
+.room-sheet img { display:block; width:100%; height:auto; object-fit:contain; min-width:0; }
+.room-research,.room-seats,.room-details,.room-night .room-frame { display:grid; grid-template-columns:1fr 1fr .54fr; gap:2%; align-items:center; }
+.room-research img,.room-seats img { height:min(57vw,69svh); }
+.room-seats { grid-template-columns:2.7fr 1fr 1fr; }
+.room-day > img { margin:6vh auto 0; }
+.room-switch { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-bottom:24px; }
+.room-switch button { background:none; border:0; padding:10px 14px; border-bottom:2px solid transparent; }
+.room-switch button:hover { border-color:#aaa; }
+.room-switch button[aria-pressed="true"] { border-color:var(--tomato); font-weight:700; }
+.room-night .room-frame,.room-details { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.room-chapter .room-frame figure { background:white; text-align:center; }
+.room-frame figcaption { margin:14px 0; font-size:11px; }
+.room-frame figure img { aspect-ratio:1.32; }
+.room-note,.room-gallery-label { text-align:center; margin:24px auto 0; }
+.room-plans .room-frame img { height:min(68svh,78vw); }
+.room-sections > img { max-height:78svh; }
+.room-details { margin-top:5vh; }
+.room-gallery-label { margin-bottom:22px; }
+.room-chapter .chapter-gallery.render-grid.park-grid {
+ width:min(100%,940px); margin:0 auto 12svh; aspect-ratio:auto;
+ grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:auto auto auto; gap:clamp(4px,1vw,14px);
+}
+.room-chapter .park-grid .render-tile:nth-child(1) { grid-area:1/1/2/9; aspect-ratio:1.84; }
+.room-chapter .park-grid .render-tile:nth-child(2) { grid-area:1/9/2/13; }
+.room-chapter .park-grid .render-tile:nth-child(3) { grid-area:2/1/3/5; aspect-ratio:.72; }
+.room-chapter .park-grid .render-tile:nth-child(4) { grid-area:2/5/3/9; }
+.room-chapter .park-grid .render-tile:nth-child(5) { grid-area:2/9/3/13; }
+.room-chapter .park-grid .render-tile:nth-child(6) { grid-area:3/1/4/13; aspect-ratio:1.46; }
+.room-chapter .render-tile { overflow:hidden; width:100%; }
+@media(max-width:760px) {
+ .room-chapter .chapter-intro { min-height:640px; height:auto; display:flex; flex-direction:column; justify-content:center; padding:30px 16px; }
+ .room-chapter .chapter-intro .chapter-lead { height:30svh; min-height:190px; }
+ .room-chapter .chapter-intro .chapter-heading h2 { font-size:clamp(29px,10vw,49px); }
+ .room-chapter .chapter-intro-copy { gap:18px; }
+ .room-sheet header { grid-template-columns:auto 1fr; gap:12px; }
+ .room-sheet header p { grid-column:1/-1; }
+ .room-switch button { padding:10px; min-height:42px; }
+ .room-research,.room-seats { grid-template-columns:1fr 1fr; gap:20px 8px; }
+ .room-research img,.room-seats img { height:auto; }
+ .room-research img:last-child { grid-column:1/-1; height:78svh; }
+ .room-seats img:first-child { grid-column:1/-1; }
+ .room-night .room-frame { grid-template-columns:1fr; gap:14px; }
+ .room-night .room-frame img { max-height:36svh; }
+ .room-chapter { width:88%; }
+ .room-sheet { margin-block:110px; }
+ .room-gallery-label { margin-top:0; }
+}
+@media(prefers-reduced-motion:reduce) { .reel .lane-track { animation:none !important; } }
+
+
+/* Keep the page vertical while the index and diagram retain their own touch scrollers. */
+body { overflow-x:clip; }
+.room-switch button:focus-visible { outline-offset:1px; }
+.room-chapter .room-frame img { height:auto; }
+.room-chapter .room-plans .room-frame img { height:min(68svh,78vw); }
+.spatial-program > img[data-inspect] { height:auto; }
+.park-models[data-inspect],.park-sketch[data-inspect] { height:auto; }
+@media(max-width:740px) {
+ .project-rail { padding-left:4vw; padding-right:62px; }
+ .project-tab { width:clamp(26px,8vw,40px); }
+ .work-stage .timeline-index { min-width:810px; }
+ .work-stage .timeline-window { overscroll-behavior-x:contain; }
+}
+.manifesto-stage { grid-template-columns:minmax(0,1fr); }
+.manifesto-stage > img { min-width:0; }
+.park-stage { overflow:clip; }
+@media(max-width:700px) {
+ .manifesto-stage > img:first-child { width:90%; }
+ .manifesto-stage > .manifesto-drawing { max-width:96vw; }
+}
+
+.room-axonometric {
+  position:relative;
+  height:calc(100svh - 78px);
+  min-height:340px;
+  width:100%;
+  scroll-margin-top:70px;
+  margin:clamp(84px,15svh,200px) auto;
+  border-block:1px dashed #aaa9a2;
+}
+.room-axonometric > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:5%; }
+.room-axonometric hostel-axo { --axo-height:100%; }
+@media(max-width:700px) {
+  .room-axonometric { width:100vw; margin-inline:calc((100% - 100vw) / 2); }
+}
+
+/* Project 05 — presentation boards */
+.rt-strip,.rt-pair,.rt-mood,.rt-grid { display:grid; align-items:center }
+.rt-strip { width:min(91vw,1900px); margin:12svh 0 4svh 50%; transform:translateX(-50%); grid-template-columns:1fr 1fr }
+.rt-strip img,.rt-grid img,.rt-mood img,.rt-pin img { display:block; width:100%; min-width:0; object-fit:contain }
+.rt-pin { position:sticky; top:0; height:100svh; display:grid; place-items:center; overflow:clip; grid-template-columns:100%; grid-template-rows:100% }
+.rt-pin>* { grid-area:1/1 }
+.rt-pair { grid-template-columns:1fr 1fr; gap:1.4vw; width:min(100%,82svh) }
+.rt-pair img { height:53svh }
+.rt-copy { font:700 clamp(12px,1.55svh,16px)/1.17 Helvetica,Arial,sans-serif; color:#080808 }
+.rt-copy p { margin:1em 0 0; text-align:justify }
+.rt-copy h3 { margin:0; display:flex; align-items:flex-end; gap:12px; color:#980e14; font-size:1.3em; line-height:1.03; white-space:pre-line }
+.rt-copy b { color:black; font:900 6.2em/.78 var(--font-text); letter-spacing:-.08em }
+.rt-01 { align-self:end; margin-bottom:4svh; width:min(100%,1080px); display:flex; gap:15px; align-items:center; opacity:0 }
+.rt-01 p { margin:0 }
+.rt-01 span { writing-mode:vertical-rl; font-size:.69em; white-space:nowrap }
+.rt-mood { margin:auto; width:min(100%,92svh); grid-template-columns:55fr 45fr; gap:2%; min-height:100svh; padding:8svh 0 }
+.rt-mood figure,.rt-grid figure { margin:0; min-width:0; text-align:center }
+.rt-mood img { height:36svh }
+.rt-mood img+img { transform:scaleX(-1); height:30svh; margin-top:2svh }
+.rt-mood figcaption { font:bold clamp(12px,1.8svh,20px) var(--font-title) }
+.rt-02 { padding-right:1em; border-right:.66em solid #970d0d }
+.rt-02 h3 { flex-direction:row-reverse; text-align:right }
+.rt-02 p,.rt-03 p { text-align-last:right }
+.rt-building,.rt-seats { margin-top:100svh }
+.rt-building .rt-pin { width:100vw; margin-left:calc(50% - 50vw) }
+.rt-building .room-axonometric { height:100%; width:100%; min-height:0; margin:0; border:0 }
+.rt-cover { width:100%; height:100%; position:relative; display:grid; place-items:center; background:white }
+.rt-cover img,.rt-seats .rt-pin>img { height:76svh }
+.rt-03 { max-width:630px; font-size:clamp(14px,1.8svh,19px); opacity:0 }
+.rt-03 h3 { justify-content:flex-end; gap:1em }
+.rt-seats .rt-pin>img:last-child { opacity:0 }
+.rt-beds { margin:28svh auto; font:13px var(--font-text); text-align:center }
+.rt-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3vw; margin-bottom:20svh }
+.rt-grid img { height:min(32svh,22vw); margin-bottom:18px }
+.rt-choices button { background:none; border:0; padding:0; font:inherit }
+.rt-choices img { height:min(25svh,18vw); transition:transform .25s }
+.rt-choices button:is(:hover,:focus-visible) img { transform:translateY(-6px) }
+.rt-choices span { padding:.45em; border-bottom:1px solid var(--tomato) }
+.rt-choices button:hover span { color:var(--tomato) }
+.rt-row:focus { outline:0 }
+@media(max-width:820px),(max-height:640px) {
+ .rt-pair img { height:41svh }
+ .rt-pair { transform:translateY(-8svh) }
+ .rt-01 { flex-direction:column; gap:10px; align-items:start; font-size:clamp(11px,1.55svh,13px); bottom:0 }
+ .rt-01 span { writing-mode:horizontal-tb; font-size:1em }
+ .rt-01 b { font-size:2.5em }
+ .rt-mood { width:100% }
+}
+@media(max-width:640px) {
+ .rt-strip { grid-template-columns:1fr; gap:12px }
+ .rt-mood,.rt-row { grid-template-columns:100%; gap:8svh }
+ .rt-01 { margin-bottom:3svh }
+ .rt-03 h3 { font-size:1em }
+ .rt-03 b { font-size:4em }
+ .rt-row img { height:32svh }
+ .rt-choices img { height:24vw }
+ .rt-grid { margin-bottom:14svh }
+}
+@media(max-height:540px),(max-width:420px) and (max-height:720px) {
+ .rt-01 p { max-height:27svh; overflow:auto }
+ .rt-03 { font-size:12px }
+ .rt-03 b { font-size:3em }
+}

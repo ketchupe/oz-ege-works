@@ -1,3 +1,18 @@
+// Screen files are independent derivatives. Only an explicit interaction opens the original.
+const screenFiles = window.screenFiles;
+function screenSource(image, src, sizes) {
+  const item = screenFiles[src];
+  image.removeAttribute('srcset');
+  if (item) {
+    image.width = item.width;
+    image.height = item.height;
+    image.sizes = sizes;
+    image.srcset = item.variants.map(([path, width]) => path + ' ' + width + 'w').join(', ');
+    image.src = item.variants[0][0];
+  } else image.src = src;
+}
+
+
 const images = window.portfolioImages;
 const intro = document.querySelector('.intro');
 const stage = document.querySelector('.intro-stage');
@@ -98,20 +113,44 @@ stripTracks.forEach((track, lane) => {
   track.style.animationPlayState = stripSpeed === 0 ? 'paused' : 'running';
   copies.forEach(src => {
     const image = document.createElement('img');
-    image.src = src; image.alt = '';
+    image.decoding = 'async'; screenSource(image,src,'25vw'); image.alt = '';
     image.style.height = `${100 / copies.length}%`;
     track.append(image);
   });
 });
 
+const openingFilm = intro.querySelector('video');
+openingFilm.muted = true;
+openingFilm.src = images.film;
+let openingActive = true;
+let filmPlaying = false;
+function syncOpening(progress) {
+  const show = openingActive && !document.hidden;
+  const play = show && progress > .60 && !reducedMotion.matches;
+  if (show && !reducedMotion.matches && progress > .20 && openingFilm.preload === 'none') openingFilm.preload = 'auto';
+  if (play !== filmPlaying) {
+    filmPlaying = play;
+    if (play) openingFilm.play().catch(() => { filmPlaying = false; });
+    else openingFilm.pause();
+  }
+  intro.classList.toggle('reel-paused',!show || progress >= .95 || reducedMotion.matches);
+}
+new IntersectionObserver(([entry]) => {
+  openingActive = entry.isIntersecting;
+  if (!openingActive) { syncOpening(0); setFontCycling(false); }
+  else requestUpdate();
+}).observe(intro);
 let scheduled = false;
 let titleRevealed = false;
 function updateScroll() {
+  scheduled = false;
+  if (!openingActive) return;
   const screenHeight = stage.offsetHeight;
   const scrollScreens = Math.max(0, -intro.getBoundingClientRect().top / Math.max(1, screenHeight));
   titleRevealed = scrollScreens > .002;
   // Preserve the original opening pace; extra scroll distance belongs to the film.
   const progress = clamp(scrollScreens / 2.4);
+  syncOpening(progress);
   // Bring the artwork into focus before the film begins rising into view.
   const focus = ease(scrollScreens / .2);
   root.style.setProperty('--strip-blur', `${reducedMotion.matches ? 0 : 14 * (1 - focus)}px`);
@@ -160,9 +199,11 @@ const make = (tag, className, text) => {
   if (text) element.textContent = text;
   return element;
 };
-function projectImage(src, alt, eager = false) {
+function projectImage(src, alt, eager = false, sizes = '(max-width:700px) 90vw, 72vw', isThumbnail = false) {
   const image = make('img');
-  image.src = src; image.alt = alt; image.loading = eager ? 'eager' : 'lazy';
+  image.alt = alt; image.loading = eager ? 'eager' : 'lazy';
+  screenSource(image,src,sizes);
+  if (screenFiles[src] && !isThumbnail) enlargeable(image,src);
   image.decoding = 'async';
   return image;
 }
@@ -256,6 +297,10 @@ function animatedIntroduction(intro, lead, copy, animation) {
 
   collageScenes.push(() => {
     const bounds = track.getBoundingClientRect();
+    if (bounds.bottom < 0 || bounds.top > innerHeight) {
+      if (state === 'playing') finish();
+      return;
+    }
     const inset = (innerHeight - intro.offsetHeight) / 2;
     const travel = innerHeight * .65;
     const distance = inset - bounds.top;
@@ -362,7 +407,7 @@ function parkSequence(park) {
   const composition = make('div', 'park-composition');
   const video = make('video', 'park-film');
   video.muted = video.defaultMuted = video.loop = video.playsInline = true;
-  video.preload = 'metadata';
+  video.preload = 'none';
   video.poster = park.poster;
   video.src = park.video;
   video.setAttribute('aria-label', 'Animated view of the seating modules across Şenol Güneş Park');
@@ -439,7 +484,7 @@ function droneEntrance(src, intro) {
   const film = make('video');
   film.muted = true;
   film.playsInline = true;
-  film.preload = 'metadata';
+  film.preload = 'none';
   film.src = src;
   film.setAttribute('aria-label', 'Bajo la Fresca aerial view');
   track.append(film);
@@ -500,33 +545,270 @@ function droneEntrance(src, intro) {
   return track;
 }
 
+function createInspector() {
+  const dialog = make('dialog','render-viewer');
+  const plane = make('div','zoom-plane');
+  const picture = make('img');
+  const tools = make('div','zoom-tools');
+  const label = make('span','zoom-caption');
+  const zoom = make('button','','100%');
+  const close = make('button','','×');
+  close.setAttribute('aria-label','Close image');
+  zoom.setAttribute('aria-label','View at full size');
+  zoom.type = close.type = 'button';
+  plane.append(picture);
+  tools.append(label,zoom,close);
+  dialog.append(plane,tools);
+  document.body.append(dialog);
+  let current = 0;
+  function magnify(enable, point) {
+    const rect = picture.getBoundingClientRect();
+    const x = point ? (point.clientX-rect.left)/rect.width : .5;
+    const y = point ? (point.clientY-rect.top)/rect.height : .5;
+    plane.classList.toggle('native-size',enable);
+    zoom.textContent = enable ? 'Fit' : '100%';
+    zoom.setAttribute('aria-label',enable ? 'Fit image to screen' : 'View at full size');
+    plane.scrollLeft = picture.offsetWidth*x - plane.clientWidth/2;
+    plane.scrollTop = picture.offsetHeight*y - plane.clientHeight/2;
+  }
+  zoom.onclick = () => magnify(!plane.classList.contains('native-size'));
+  close.onclick = () => dialog.close();
+  picture.onclick = e => {
+    if (zoom.disabled) return;
+    if (plane.classList.contains('native-size')) magnify(false);
+    else magnify(true,e);
+  };
+  plane.onclick = e => { if (e.target === plane) dialog.close(); };
+  dialog.onclose = () => { current++; picture.removeAttribute('src'); plane.classList.remove('native-size'); };
+  return async (src, preview, alt) => {
+    const id = ++current;
+    label.textContent = alt;
+    dialog.setAttribute('aria-label',alt);
+    picture.alt = alt;
+    picture.src = preview || src;
+    zoom.disabled = true;
+    zoom.textContent = '…';
+    dialog.showModal();
+    close.focus({preventScroll:true});
+    const full = new Image();
+    full.src = src;
+    try {
+      await full.decode();
+      if (id !== current || !dialog.open) return;
+      picture.src = src;
+      zoom.disabled = false;
+      magnify(false);
+    } catch {
+      if (id === current) zoom.textContent = 'Preview';
+    }
+  };
+}
+const inspectImage = createInspector();
+function enlargeable(image, src) {
+  image.dataset.inspect = src;
+  image.setAttribute('role','button');
+  image.setAttribute('aria-haspopup','dialog');
+  image.tabIndex = 0;
+  image.addEventListener('click', () => inspectImage(src,image.currentSrc,image.alt));
+  image.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); image.click(); }
+  });
+  return image;
+}
 function renderGallery(renders) {
-  const grid = make('div', 'chapter-gallery render-grid');
+  const grid = make('div','chapter-gallery render-grid');
   if (renders.length === 3) grid.classList.add('patio-grid');
   if (renders.length === 4) grid.classList.add('panorama-grid');
   if (renders.length === 6) grid.classList.add('park-grid');
-  const viewer = make('dialog', 'render-viewer');
-  const full = make('img');
-  const close = make('button', 'render-close', '×');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Close enlarged render');
-  viewer.append(full, close);
-  viewer.addEventListener('click', () => viewer.close());
-  document.body.append(viewer);
-  for (const { src, alt } of renders) {
-    const tile = make('button', 'render-tile');
+  for (const {src,alt} of renders) {
+    const tile = make('button','render-tile');
     tile.type = 'button';
-    tile.setAttribute('aria-haspopup', 'dialog');
-    tile.append(projectImage(src, alt));
-    tile.addEventListener('click', () => {
-      full.src = src;
-      full.alt = alt;
-      viewer.setAttribute('aria-label', alt);
-      viewer.showModal();
-    });
+    tile.setAttribute('aria-haspopup','dialog');
+    const thumb = projectImage(src,alt,false,src.startsWith('images/room/') ? '(max-width:1100px) 80vw, 940px' : '(max-width:700px) 80vw, 54vh',true);
+    tile.append(thumb);
+    tile.addEventListener('click', () => inspectImage(src,thumb.currentSrc,alt));
     grid.append(tile);
   }
   return grid;
+}
+
+// The fifth chapter follows the route from the pavement to the shared roof.
+function roomChapter(section, project) {
+  const src = key => 'images/room/' + key + '.webp';
+  const plate = (key, alt, sizes) => projectImage(src(key),alt,false,sizes);
+  const sheet = (number,title,body) => {
+    const page = make('section','room-sheet');
+    const header = make('header');
+    const heading = make('h3','',title);
+    header.append(make('span','sheet-no',number),heading,make('p','',body));
+    page.append(header);
+    section.append(page);
+    return page;
+  };
+  function selector(parent, options, start, onChange) {
+    const bar = make('div','room-switch');
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label',parent.querySelector('h3').textContent);
+    const frame = make('div','room-frame');
+    const note = make('p','room-note');
+    note.setAttribute('aria-live','polite');
+    function select(i) {
+      Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i === j)));
+      const [name,key,caption] = options[i];
+      frame.replaceChildren(...onChange(key,name));
+      note.textContent = caption;
+    }
+    options.forEach(([name],i)=>{
+      const button = make('button','',name);
+      button.type = 'button';
+      button.onclick = ()=>select(i);
+      bar.append(button);
+    });
+    parent.append(bar,frame,note);
+    select(start);
+  }
+  const art=(file,alt)=>projectImage('images/hostel diagrams/'+file+'.png',alt);
+  function block(parent,classes,tag='div'){
+    const el=make(tag,classes);
+    parent.append(el);
+    return el;
+  }
+  function board(parent,num,title,paragraphs){
+    const copy=block(parent,'rt-copy rt-'+num,'article');
+    const heading=block(copy,'','h3');
+    const digits=make('b','',num);
+    const glyphs=['01110110111101111011110111101101110','00100011000010000100001000010000100','01110110110001100110011001100011111','11110000110001101110000110001111110'];
+    const pixels=[...num].map((n,i)=>[...glyphs[n]].map((v,j)=>v==='1'?'M'+(6*i+j%5)+' '+Math.floor(j/5)+'h1v1h-1z':'').join('')).join('');
+    digits.innerHTML='<svg role="img" aria-label="'+num+'" viewBox="0 0 11 7" style="display:block;height:.78em"><path d="'+pixels+'"/></svg>';
+    heading.append(digits,make('span','',title));
+    paragraphs.forEach(p=>copy.append(make('p','',p)));
+    return copy;
+  }
+  // Scroll distance drives each hold, without intercepting wheel or touch input.
+  const scenes=[];
+  function scene(name,height,paint){
+    const track=block(section,'rt-track '+name,'section');
+    track.style.height=height+'svh';
+    const pin=block(track,'rt-pin');
+    scenes.push({track,pin,paint});
+    return pin;
+  }
+  const ramp=x=>Math.min(1,Math.max(0,x));
+  const strip=block(section,'rt-strip');
+  strip.append(art('horizontal diagrams','Street activities in Kadıköy, part one'),art('horizontal diagrams 2 devam','Street activities, part two'));
+  const maps=scene('rt-mapping',202,x=>{intro.style.opacity=ramp((x-.18)/.34)});
+  const pair=block(maps,'rt-pair');
+  pair.append(plate('map','Kadıköy street mapping'),plate('research','Creating space in Kadıköy'));
+  const intro=board(maps,'01','CREATING SPACE',[
+    'In Kadıköy, the street accommodates far more than movement. People gather, perform, exhibit, sell, observe and occasionally claim small portions of the city for themselves. Yet, as commercial activities increasingly determine how space is occupied, the availability of places for spontaneous and non-commercial activities becomes limited. The project emerged from a simple question. Where does art go when there is no room for it? This question gradually expanded beyond artistic production into a broader investigation of who gets to occupy space, for how long, and under what conditions. There’s Room for That, Too... proposes a hostel that extends the spatial possibilities of the street into the building, accommodating both temporary inhabitants and the everyday life of the neighbourhood.'
+  ]);
+  const mood=block(section,'rt-mood','section');
+  const collage=block(mood,'','figure');
+  collage.append(art('moodboard1','Colour, furniture and translucent surfaces'),art('moodboard2','Sleeping spaces and material studies'),make('figcaption','','moodboards & atmosphere collage'));
+  board(mood,'02','a\nTEMPORARY\nsociety',[
+    'The hostel is conceived as a temporary society formed by individuals with different intentions, routines and durations of stay. A person passing through, an artist looking for somewhere to work and a traveller staying overnight become inhabitants of the same environment.',
+    'The ground floor gives a portion of the building back to the street, offering an accessible space for gathering, exhibiting and simply spending time. A public circulation route wraps around the exterior of the building, extending the street vertically and leading visitors towards a shared rooftop. Along the way, moments of visual and physical interaction emerge between visitors and residents.',
+    'Within the building, spaces accommodate varying degrees of privacy and occupation. Smaller, rentable areas allow individuals to temporarily establish a territory of their own, while shared spaces encourage encounters and collective activities.',
+    'Drawing from the playful geometry and material experimentation of the Bauhaus, the interior combines exposed structural elements, translucent surfaces and saturated primary colours. Contrasting materials and overlapping colours establish a visual language that reflects the coexistence of different activities, identities and rhythms within the building.',
+    'The architecture provides a framework for occupation, leaving room for its inhabitants to determine what happens within it.'
+  ]);
+  const stage=scene('rt-building',240,x=>{
+    const t=ramp((x-.12)/.83);
+    cover.style.transform='translateX('+(-100*t)+'%)';
+    cover.inert=t>0;
+    motion.inert=t<1;
+  });
+  const motion = make('section','room-axonometric');
+  motion.id = 'hostel-axonometric';
+  motion.setAttribute('aria-label','Interactive building and floor axonometric');
+  const still = make('img');
+  still.loading = 'lazy';
+  still.decoding = 'async';
+  still.src = 'hostel-axo/facade.webp';
+  still.alt = 'Kadıköy hostel, façade axonometric';
+  motion.append(still);
+  stage.append(motion);
+  const cover=block(stage,'rt-cover');
+  cover.append(plate('elevation','Street façade, Kadıköy'));
+  function mountAxo() {
+    if (!customElements.get('hostel-axo') || motion.querySelector('hostel-axo')) return;
+    const diagram = document.createElement('hostel-axo');
+    const facade = diagram.shadowRoot?.querySelector('.building');
+    if (!facade) return;
+    const ready = () => { still.remove(); diagram.style.visibility = 'visible'; };
+    diagram.style.visibility = 'hidden';
+    facade.addEventListener('load', ready, {once:true});
+    motion.append(diagram);
+    if (facade.complete && facade.naturalWidth) ready();
+  }
+  const approach = new IntersectionObserver(entries => {
+    if (!entries.some(e=>e.isIntersecting)) return;
+    approach.disconnect();
+    mountAxo();
+  }, {rootMargin:'100% 0px'});
+  approach.observe(motion);
+  const seats=scene('rt-seats',275,x=>{
+    const a=ramp((x-.15)/.32),b=ramp((x-.97)/.34);
+    [cluster,invitation,diagram].forEach((el,i)=>{
+      const alpha=[1-a,a-b,b][i];
+      el.style.opacity=alpha;
+      el.inert=alpha<.55;
+    });
+  });
+  const cluster=plate('cluster','Seating cluster beside the stairs');
+  seats.append(cluster);
+  const invitation=board(seats,'03','an invitation to play.',[
+    'The ground floor welcomes the street into the building, inviting passersby to pause, rest or engage with others without the obligation to purchase anything or stay overnight. A series of short-term seating units accommodates different forms of occupation, from a moment of solitude to an unexpected gathering.',
+    'The Solo, Duo and Trio configurations respond to different social situations and degrees of intimacy. Whether waiting for someone, catching up with a friend or sharing a table with strangers, each unit offers a temporary place to inhabit within the everyday rhythm of the street.'
+  ]);
+  const diagram=plate('seating','Solo, Duo and Trio seating arrangements','90vw');
+  seats.append(diagram);
+  let frame=0;
+  function refresh(){
+    frame=0;
+    for(const {track,pin,paint} of scenes){
+      const rect=track.getBoundingClientRect();
+      if(rect.bottom>=-innerHeight && rect.top<=2*innerHeight)paint(-rect.top/Math.max(1,pin.offsetHeight));
+    }
+  }
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(refresh)};
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  new ResizeObserver(queue).observe(section);
+  queue();
+  const beds=block(section,'rt-beds','section');
+  const choices=block(beds,'rt-grid rt-choices');
+  function row(name,keys,labels){
+    const line=block(beds,'rt-grid rt-row');
+    line.setAttribute('role','group');
+    line.setAttribute('aria-label',name);
+    keys.forEach((key,i)=>{
+      const fig=block(line,'','figure');
+      fig.append(plate(key,name+' '+labels[i],'(max-width:640px) 82vw, 30vw'),make('figcaption','',labels[i]));
+    });
+    return line;
+  }
+  for(const name of ['Solo','Duo','Modular']){
+    const key=name.toLowerCase(),views=['plan','section','elevation'];
+    const target=row(name,views.map(v=>key+'-'+v),views);
+    target.tabIndex=-1;
+    const button=block(choices,'','button');
+    button.type='button';
+    button.append(art(key+' axo',''),make('span','',name));
+    button.onclick=()=>{
+      target.focus({preventScroll:true});
+      (matchMedia('(max-width:640px)').matches?target.firstChild:target).scrollIntoView({block:'center',behavior:reducedMotion.matches?'instant':'smooth'});
+    };
+  }
+  row('Construction details',['detail1','detail2','detail3'],['D1','D2','D3']);
+  const sections = sheet('04','through the building','The landings bring passers-by alongside the rooms. Translucent panels soften the view into the interior while the red stair remains visible from the street.');
+  sections.classList.add('room-sections');
+  sections.append(plate('sections','Cross and longitudinal sections','85vw'));
+  const plans = sheet('05','the street goes upstairs','The exterior stair keeps the roof open to neighbours. Inside, the route passes shared tables and workspaces before reaching the more private sleeping floors.');
+  plans.classList.add('room-plans');
+  selector(plans,project.levels,1,(key,name)=>[plate(key,name+' floor plan','(max-width:700px) 88vw, 65vh')]);
+  const caption = make('p','room-gallery-label','Kadıköy   /   interiors');
+  section.append(caption);
 }
 
 function axonometricSheet({ video, videoSpeed = 1, overlay, areas }, title, sheetId) {
@@ -535,7 +817,7 @@ function axonometricSheet({ video, videoSpeed = 1, overlay, areas }, title, shee
   const frame = make('div', 'axo-frame');
   const film = make('video', 'axo-film');
   film.muted = film.loop = film.playsInline = true;
-  film.preload = 'metadata';
+  film.preload = 'none';
   film.src = video;
   film.setAttribute('aria-label', 'Animated axonometric view of the building');
   film.defaultPlaybackRate = film.playbackRate = Math.min(4, Math.max(.25, Number(videoSpeed) || 1));
@@ -692,7 +974,7 @@ portfolioProjects.forEach((project, index) => {
   const id = `project-${number}`;
   const title = project.title || `Project ${number}`;
   const card = make('a', 'project-card');
-  card.dataset.category = index < 2 ? 'studio' : 'construction';
+  card.dataset.category = project.category || (index < 2 ? 'studio' : 'construction');
   card.href = `#${id}`;
   if (project.image) {
     const preview = make('div', 'project-card-image');
@@ -705,12 +987,16 @@ portfolioProjects.forEach((project, index) => {
     indexTitle.textContent = '';
     indexTitle.append(make('span', 'yaka-two', '2'), make('span', 'yaka-word', 'YAKA'));
   }
+  if (project.isNew) {
+    indexTitle.prepend(make('span','added-new','Added New!'));
+    card.setAttribute('aria-label','Added New! ' + title);
+  }
   if (!project.pending) caption.append(indexTitle);
   caption.append(timelineNumber(project.pending ? '?' : number));
   card.append(caption);
-  if (index === 0 || index === portfolioProjects.length - 1) card.append(make('span', 'project-category', index === 0 ? 'STUDIO' : 'CONSTRUCTION'));
+  if ([0,3,4].includes(index)) card.append(make('span','project-category',card.dataset.category.toUpperCase()));
   card.dataset.number = number;
-  card.setAttribute('aria-label', `Explore ${title}`);
+  if (!project.isNew) card.setAttribute('aria-label', `Explore ${title}`);
   projectIndex.append(card);
 
   const tab = make('a', 'project-tab', number);
@@ -730,7 +1016,11 @@ portfolioProjects.forEach((project, index) => {
     projectSections.push(section);
     return;
   }
-  if (project.titleStyle === 'yaka') {
+  if (project.titleStyle === 'room') {
+    section.classList.add('room-chapter');
+    heading.replaceChildren(make('span','','there’s room'),make('span','','for that,'),make('span','','too...'));
+    heading.setAttribute('aria-label', title);
+  } else if (project.titleStyle === 'yaka') {
     heading.replaceChildren(title[0], make('span', '', title.slice(1)));
   } else if (project.titleImage) {
     heading.className = 'chapter-image-title';
@@ -774,7 +1064,7 @@ portfolioProjects.forEach((project, index) => {
     header.append(make('p', 'patio-keywords', 'Refuge · Coexistence · Atmosphere'));
     header.after(credits);
   }
-  lead.append(projectImage(project.introImage || gallery[0], title + ' - overview'));
+  lead.append(projectImage(project.introImage || gallery[0], project.titleStyle === 'room' ? 'Project brief, Kadıköy' : title + ' - overview',false,'(max-width:700px) 80vw, 42vw'));
   introduction.append(lead, introductionCopy);
   const opening = project.brochure ? make('div', 'brochure-opening') : section;
   if (project.entranceVideo) section.append(droneEntrance(project.entranceVideo, introduction));
@@ -808,7 +1098,7 @@ portfolioProjects.forEach((project, index) => {
     if (hasCopy) insert.classList.add('has-editorial-copy');
     project.beforeMapImages.slice(0, hasCopy ? 1 : 2).forEach((src, imageIndex) => {
       const figure = make('figure');
-      figure.append(projectImage(src, src === 'images/black.svg' ? `Placeholder ${imageIndex + 1}` : `${title} — additional image ${imageIndex + 1}`));
+      figure.append(projectImage(src, `${title} — additional image ${imageIndex + 1}`));
       figure.append(make('figcaption', 'insert-caption', project.beforeMapCaptions?.[imageIndex] || ''));
       insertContent.append(figure);
     });
@@ -1014,6 +1304,7 @@ portfolioProjects.forEach((project, index) => {
   if (project.spatialProgram) {
     program = make('section', 'spatial-program');
     const artwork = projectImage(project.spatialProgram.image, 'Experimental spatial field — architectural collage');
+    
     const copy = make('div', 'program-copy');
     copy.append(make('h4', '', 'controlled spatial field'));
     for (const paragraph of project.spatialProgram.paragraphs) {
@@ -1025,6 +1316,7 @@ portfolioProjects.forEach((project, index) => {
     const track = make('section', 'manifesto-track');
     const stage = make('div', 'manifesto-stage');
     const map = projectImage(project.manifesto.map, title + ' — island mapping');
+    
     const panel = make('div', 'manifesto-panel');
     const copy = make('div', 'manifesto-copy');
     copy.append(make('h3', '', 'manifesto'));
@@ -1053,6 +1345,7 @@ portfolioProjects.forEach((project, index) => {
   }
   if (project.explodedView) section.append(explodedDrawing(project.explodedView));
   if (project.park) section.append(...parkSequence(project.park));
+  if (project.titleStyle === 'room') roomChapter(section,project);
   if (project.renders?.length) {
     section.append(renderGallery(project.renders));
   } else if (gallery.length > 1) {
@@ -1199,10 +1492,21 @@ workSection.querySelectorAll('.project-card').forEach((card,index) => {
 });
 const mapScenes = [...document.querySelectorAll('.map-scroll')];
 const manifestoTracks = [...document.querySelectorAll('.manifesto-track')];
+function setDrawingFocus(track,active) {
+  if (track.dataset.active === active) return;
+  track.querySelector('.manifesto-panel').style.pointerEvents = active === '-1' ? 'auto' : 'none';
+  track.dataset.active = active;
+  track.querySelectorAll('[data-inspect]').forEach((item,i)=>{
+    const enabled = active === 'all' || i === Number(active);
+    item.tabIndex = enabled ? 0 : -1;
+    item.style.pointerEvents = enabled ? 'auto' : 'none';
+  });
+}
 function updateManifesto(track) {
   const bounds = track.getBoundingClientRect();
   const travel = bounds.height - track.firstElementChild.offsetHeight;
-  if (reducedMotion.matches || travel <= 0 || bounds.bottom < 0 || bounds.top > innerHeight) return false;
+  if (reducedMotion.matches || innerHeight <= 440 || travel <= 0) { setDrawingFocus(track,'all'); return false; }
+  if (bounds.bottom < 0 || bounds.top > innerHeight) return false;
   const screens = clamp(-bounds.top / travel) * travel / track.firstElementChild.offsetHeight;
   const progress = clamp(screens / 3.5);
   const fadeIn = ease((progress - .18) / .2);
@@ -1222,6 +1526,7 @@ function updateManifesto(track) {
   const white = track.nextElementSibling?.classList.contains('exploded-track')
     ? ease((screens - 8.45) / 1.7) : 0;
   track.style.setProperty('--plans-alpha', plans * (1 - white));
+  setDrawingFocus(track,String(white > .5 ? -1 : plans > .5 ? 4 : sections > .5 ? 3 : axo > .5 ? 2 : screens > 3.65 ? 1 : fadeIn < .5 ? 0 : -1));
   return progress > 0 && progress < .98;
 }
 const brochures = [...document.querySelectorAll('.brochure-track')].map(track => ({
@@ -1255,6 +1560,10 @@ const drawingSequences = [...document.querySelectorAll('.section-perspective')].
 function updateDrawingSequence({ track, perspective, sections, axo, outline, gallery }) {
   const height = innerHeight;
   const bounds = axo.getBoundingClientRect();
+  if (bounds.top > height || track.getBoundingClientRect().bottom < -height) {
+    if (gallery && bounds.top < 0) gallery.style.opacity = '1';
+    return;
+  }
   const center = bounds.top + bounds.height / 2;
   const sectionBottom = sections.getBoundingClientRect().bottom;
   const remaining = track.getBoundingClientRect().bottom;
@@ -1265,37 +1574,52 @@ function updateDrawingSequence({ track, perspective, sections, axo, outline, gal
   perspective.style.opacity = still ? 1 : 1 - reveal;
   if (gallery) gallery.style.opacity = reveal;
 }
+const nearby = new Set();
+const watchScenes = new IntersectionObserver(entries=>{
+  for (const entry of entries) {
+    if (entry.isIntersecting) nearby.add(entry.target);
+    else nearby.delete(entry.target);
+  }
+  requestProjectMotion();
+},{rootMargin:'100% 0px'});
+[...mapScenes,...projectSections,workSection].forEach(scene=>watchScenes.observe(scene));
+const cards = [...workSection.querySelectorAll('.project-card')];
+const footer = workSection.querySelector('.index-footer');
+let lastReveal = -1;
 let projectMotionFrame = null;
 function updateProjectMotion() {
-  parkScenes.forEach(update => update());
-  brochures.forEach(updateBrochure);
-  explodedViews.forEach(update => update());
+  if (nearby.has(projectSections[2])) parkScenes.forEach(update => update());
+  if (nearby.has(projectSections[1])) brochures.forEach(updateBrochure);
+  if (nearby.has(projectSections[1])) explodedViews.forEach(update => update());
   collageScenes.forEach(update => update());
-  drawingSequences.forEach(updateDrawingSequence);
+  if (nearby.has(projectSections[0])) drawingSequences.forEach(updateDrawingSequence);
   const viewport = innerHeight;
   // Begin only once the projects section itself reaches the top of the viewport.
   const workBounds = workSection.getBoundingClientRect();
   if (workBounds.top <= 1 && workBounds.bottom > viewport * .5) workSection.classList.add('has-entered');
   workSection.classList.toggle('is-on-screen', workBounds.top < viewport && workBounds.bottom > 0);
   const menuProgress = reducedMotion.matches ? 1 : clamp(-workBounds.top / (viewport * menuValue(menuAnimation.scrollRevealDistance,.65,.01)));
-  const menuLength = Math.max(
-    menuValue(menuAnimation.lineDuration,3,.01),
-    menuValue(menuAnimation.firstCardDelay,.15) + 3 * menuValue(menuAnimation.cardStagger,.5) + menuValue(menuAnimation.cardDuration,1.7,.01),
-    menuValue(menuAnimation.buttonDelay,2) + menuValue(menuAnimation.buttonDuration,1.4,.01)
-  );
-  const menuTime = menuProgress * menuLength;
-  const reveal = (delay,duration) => reducedMotion.matches ? 1 : ease((menuTime-delay)/duration);
-  workSection.style.setProperty('--line-draw', reveal(0,menuValue(menuAnimation.lineDuration,3,.01)));
-  workSection.querySelectorAll('.project-card').forEach((card,index) => {
-    card.style.opacity = String(reveal(menuValue(menuAnimation.firstCardDelay,.15) + index * menuValue(menuAnimation.cardStagger,.5),menuValue(menuAnimation.cardDuration,1.7,.01)));
-  });
-  workSection.querySelector('.index-footer').style.opacity = String(reveal(menuValue(menuAnimation.buttonDelay,2),menuValue(menuAnimation.buttonDuration,1.4,.01)));
-  root.style.setProperty('--viewport-width', `${document.documentElement.clientWidth}px`);
+  if (lastReveal !== menuProgress) {
+    lastReveal = menuProgress;
+    const menuLength = Math.max(
+      menuValue(menuAnimation.lineDuration,3,.01),
+      menuValue(menuAnimation.firstCardDelay,.15) + (cards.length - 1) * menuValue(menuAnimation.cardStagger,.5) + menuValue(menuAnimation.cardDuration,1.7,.01),
+      menuValue(menuAnimation.buttonDelay,2) + menuValue(menuAnimation.buttonDuration,1.4,.01)
+    );
+    const menuTime = menuProgress * menuLength;
+    const reveal = (delay,duration) => reducedMotion.matches ? 1 : ease((menuTime-delay)/duration);
+    workSection.style.setProperty('--line-draw', reveal(0,menuValue(menuAnimation.lineDuration,3,.01)));
+    cards.forEach((card,index) => {
+      card.style.opacity = String(reveal(menuValue(menuAnimation.firstCardDelay,.15) + index * menuValue(menuAnimation.cardStagger,.5),menuValue(menuAnimation.cardDuration,1.7,.01)));
+    });
+    footer.style.opacity = String(reveal(menuValue(menuAnimation.buttonDelay,2),menuValue(menuAnimation.buttonDuration,1.4,.01)));
+  }
   let immersive = false;
   for (const track of manifestoTracks) {
     if (updateManifesto(track)) immersive = true;
   }
   mapScenes.forEach(scene => {
+    if (!nearby.has(scene)) return;
     const frame = scene.querySelector('.map-frame');
     const distance = scene.offsetHeight - frame.offsetHeight;
     const inset = parseFloat(getComputedStyle(frame).top) || 0;
@@ -1321,7 +1645,14 @@ function requestProjectMotion() {
   if (projectMotionFrame === null) projectMotionFrame = requestAnimationFrame(updateProjectMotion);
 }
 window.addEventListener('scroll', requestProjectMotion, { passive:true });
-window.addEventListener('resize', requestProjectMotion);
+function syncViewport() {
+  root.style.setProperty('--viewport-width', document.documentElement.clientWidth + 'px');
+  lastReveal = -1;
+  requestProjectMotion();
+}
+window.addEventListener('resize', syncViewport);
+reducedMotion.addEventListener('change', syncViewport);
+syncViewport();
 window.addEventListener('load', requestProjectMotion);
 reducedMotion.addEventListener('change', requestProjectMotion);
 updateProjectMotion();

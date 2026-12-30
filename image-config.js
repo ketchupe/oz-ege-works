@@ -1,6 +1,24 @@
 // Put your photos in the images folder, then change the filenames below.
 // Keep the quotes. JPG, PNG, WebP and SVG all work. No server is needed.
 window.portfolioImages = {
+  // Project 05. Base drawings for both the exploded stack and the close-up.
+  floorStills: {
+    roof: 'hostel-axo/roof.webp',
+    third: 'hostel-axo/third.png',
+    second: 'hostel-axo/second.png',
+    first: 'hostel-axo/first.png',
+    ground: 'hostel-axo/ground.png',
+    basement: 'hostel-axo/basement.png'
+  },
+  // Optional overlay. Click Play video to play once. Blank keeps the still.
+  floorMedia: {
+    roof: '',
+    third: 'images/floors/third.mp4',
+    second: 'images/floors/second.mp4',
+    first: 'images/floors/first.mp4',
+    ground: 'images/floors/ground.mp4',
+    basement: 'images/floors/basement.mp4'
+  },
   analytics: {
     arrivalUpdates: true, // Send a separate message when a new tab visit starts (not every page reload).
     privacyFadeScreens: 0.6, // Fade out over this many screen heights of scrolling from the top.
@@ -90,17 +108,17 @@ window.portfolioImages = {
   ],
   // Maximum feather width in pixels. The soft band grows as you scroll. 0 = sharp edge.
   filmRevealFeather: 340,
-  film: 'images/books_1.gif', // Still image until you have a video.
+  film: 'images/books.mp4',
   portrait: 'images/portrait.webp',
-  // Four projects, in page order. Each gallery uses the matching strips group above.
+  // Five projects, in page order. Each gallery uses the matching strips group above.
   // image = timeline hover preview; introImage = large project-opening image.
   // map.image = map image. All of these can be changed independently.
-  // Optional: add gallery: ['images/detail.webp', ...] to use separate project images.
+  // Optional gallery arrays override the rolling strip fallback.
   projects: [
     {
       title: 'The stage has collapsed into us!',
       indexTitle: 'the stage\nhas\ncollapsed\ninto us!',
-      image: 'images/puppet.webp',
+      image: 'images/screen/cover1.webp',
       introImage: 'images/puppet.webp',
       titleStyle: 'collapse',
       // Rolling text between the opening image and title. Set enabled to false to hide.
@@ -108,8 +126,8 @@ window.portfolioImages = {
       course: 'INT201',
       instructor: 'Ceren Çelik',
       description: 'My first project explores the concept of a theatre and redefines it by dissolving the boundary between performer and audience, turning everyone into performers for the space. Rather than designing a fixed stage, the project choreographs moments of exposure, retreat, and interaction through architecture itself.',
-      // Two editable images in the extra divided sheet before the map.
-      beforeMapImages: ['images/consumer.webp', 'images/fall.webp'],
+      // With text on the right, the sheet shows just the first collage.
+      beforeMapImages: ['images/consumer.webp'],
       // When supplied, show the first collage beside these text blocks.
       beforeMapText: [
         "Today's society increasingly resembles a theatre where visibility, consumption, and surveillance shape everyday behavior. The boundary between spectator and performer gradually dissolves as everyday life becomes increasingly exposed. This project translates these conditions into architecture, revealing the theatre that already exists around us in everyday life.",
@@ -196,7 +214,7 @@ In this configuration, surveillance is not an external force but a spatial condi
     {
       title: 'We were never invited.',
       indexTitle: 'we were\nnever\ninvited.',
-      image: 'images/vertical5.webp',
+      image: 'images/screen/cover2.webp',
       introImage: 'images/wwni-collage.png',
       explodedView: 'images/wwni/axonometric.png',
       renders: [
@@ -241,7 +259,7 @@ In this configuration, surveillance is not an external force but a spatial condi
     {
       title: '2YAKA',
       titleStyle: 'yaka',
-      image: 'images/vertical10.webp',
+      image: 'images/screen/cover3.webp',
       introImage: 'images/2yaka/resim.png',
       renders: [
         { src: 'images/2yaka/resim3.png', alt: 'Team assembling the timber canopy above the bench' },
@@ -275,7 +293,7 @@ In this configuration, surveillance is not an external force but a spatial condi
     },
     {
       title: 'Bajo la Fresca', indexTitle: 'Bajo\nla Fresca',
-      entranceVideo: 'images/efimera/drone1.mp4', image: 'images/vertical9.webp',
+      entranceVideo: 'images/efimera/drone1.mp4', image: 'images/screen/cover4.webp',
       introImage: 'images/efimera/collage.png',
       renders: [
         { src: 'images/efimera/IMG_4381.png', alt: 'Looking up through the planting at the textile canopy' },
@@ -286,7 +304,31 @@ In this configuration, surveillance is not an external force but a spatial condi
       team: 'Sara Serés Béjar, Özgün Ege Bilgiç, Elifsu Genç',
       description: 'In collaboration with AA Visiting School, we explored how a garden could grow in a courtyard with little room for planting. We tucked scented cotton petals into waves of fabric, carrying the colours and scents of the garden into the space where neighbours gather.'
     },
-    { title: 'Coming soon', pending: true }
+    {
+      title: "there’s room for that, too...",
+      indexTitle: "there’s room\nfor that,\ntoo...",
+      titleStyle: 'room', category: 'studio', isNew: true,
+      image: 'images/screen/cover5.webp',
+      introImage: 'images/hostel diagrams/project brief image.png',
+      course: 'INT301  /  Kadıköy, İstanbul',
+      description: 'How long do you have to stay to belong somewhere? In this hostel, a neighbour on the way to the roof, a passer-by looking for a seat and a traveller spending the night all share the same address.',
+      levels: [
+        ['Basement','basement','−3.50 m'],
+        ['Ground','ground','±0.00 m'],
+        ['First','first','+5.00 m'],
+        ['Second','second','+8.50 m'],
+        ['Third','third','+12.00 m'],
+        ['Roof','roof','+15.50 m']
+      ],
+      renders: [
+        { src:'images/room/lobby.webp', alt:'Shared seating at the street entrance' },
+        { src:'images/room/desk.webp', alt:'Reception desk and yellow wall' },
+        { src:'images/room/stair.webp', alt:'Stair behind the translucent screen' },
+        { src:'images/room/corner.webp', alt:'Curved timber shelving' },
+        { src:'images/room/threshold.webp', alt:'Red screen beside the sleeping units' },
+        { src:'images/room/beds.webp', alt:'Timber sleeping modules' }
+      ]
+    }
   ]
 };
 

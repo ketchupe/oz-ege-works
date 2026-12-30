@@ -9,7 +9,7 @@
   const get = (storage, k) => { try { return window[storage].getItem(k); } catch { return null; } };
   const put = (storage, k, v) => { try { window[storage].setItem(k, v); } catch {} };
   const page = location.pathname.includes('/stairs/') ? 'stairs' : 'home';
-  const areas = ['top','work','about','project-01','project-02','project-03','project-04'];
+  const areas = ['top','work','about','project-01','project-02','project-03','project-04','project-05'];
   let allowed = false, visit, visitor, returning = false, pageLoad, seconds = 0, depth = 0, areaTimes = {}, clicks = {};
   let last = performance.now(), interaction = last, sequence = 0, dirty = false;
   let candidate = null, dwell = 0, announced = null, lastSectionMessage = -Infinity;

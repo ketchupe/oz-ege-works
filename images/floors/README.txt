@@ -1,0 +1,1 @@
+Set floorStills and floorMedia in image-config.js. Match the framing of each PNG. Use Play video on an enlarged floor to play once. All levels or Escape returns to the stack. The current widescreen first.mp4 has a custom alignment in axo.js. Use a new filename for a replacement with matching framing.
